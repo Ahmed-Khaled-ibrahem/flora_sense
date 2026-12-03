@@ -45,6 +45,16 @@ class S {
   String get soil => _t('Soil', 'التربة');
   String get tank => _t('Tank', 'الخزان');
   String get tankLow => _t('Refill tank', 'املأ الخزان');
+  String get waterTank => _t('Water tank', 'خزان المياه');
+  String get waterLevel => _t('Water level', 'مستوى الماء');
+  String get tankOk => _t('Enough water', 'الماء كافٍ');
+  String get tankOkShort => _t('OK', 'جيد');
+  String get tankLowShort => _t('LOW', 'منخفض');
+  String alarmAt(int percent) =>
+      _t('Low alarm at $percent%', 'تنبيه الانخفاض عند $percent%');
+  String get unitLeds => _t('Unit lights', 'أضواء الوحدة');
+  String get ledWaterOk => _t('Water OK', 'الماء كافٍ');
+  String get ledRefill => _t('Refill', 'إعادة الملء');
   String get fan => _t('Fan', 'المروحة');
   String get pump => _t('Pump', 'المضخة');
   String get fanRunning => _t('Blowing cool air', 'تنفث هواءً باردًا');

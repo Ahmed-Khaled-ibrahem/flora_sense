@@ -13,7 +13,7 @@ import 'live_plant.dart';
 import 'mode_toggle.dart';
 import 'radial_gauge.dart';
 import 'unit_settings_dialog.dart';
-import 'water_tank.dart';
+import 'tank_card.dart';
 
 /// Full data and full control for one unit. Stays live while open.
 Future<void> showUnitDetails(BuildContext context, String unitId) {
@@ -371,40 +371,7 @@ class _Controls extends ConsumerWidget {
           },
         ),
         const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: p.cardBorder),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 84,
-                height: 116,
-                child: WaterTank(level: u.water, alarm: u.tankLow),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      u.tankIsLow ? s.tankLow : s.tank,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: u.tankIsLow ? p.coral : p.text,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _LedRow(tankLow: u.tankIsLow),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        TankCard(level: u.water, alarm: u.tankLow),
       ],
     );
   }
@@ -429,47 +396,6 @@ class _SectionLabel extends StatelessWidget {
           color: p.muted,
         ),
       ),
-    );
-  }
-}
-
-/// Mirrors the two LEDs on the unit.
-class _LedRow extends StatelessWidget {
-  const _LedRow({required this.tankLow});
-
-  final bool tankLow;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = FloraPalette.of(context);
-    Widget led(Color c, bool on) => AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      width: 16,
-      height: 16,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: on ? c : c.withValues(alpha: 0.18),
-        boxShadow: on
-            ? [BoxShadow(color: c.withValues(alpha: 0.7), blurRadius: 12)]
-            : null,
-      ),
-    );
-    return Row(
-      children: [
-        const SizedBox(width: 8),
-        Text(
-          'LED',
-          style: TextStyle(
-            fontSize: 12,
-            color: p.muted,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(width: 10),
-        led(const Color(0xFF22C55E), !tankLow),
-        const SizedBox(width: 8),
-        led(const Color(0xFFEF4444), tankLow),
-      ],
     );
   }
 }
