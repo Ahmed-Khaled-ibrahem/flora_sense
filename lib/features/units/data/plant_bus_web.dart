@@ -103,41 +103,67 @@ class _HiveMqPlantBus implements PlantBus {
     });
   }
 
-  /// One fixed client ID per browser tab, kept in sessionStorage.
+  /// Picks a client ID that this browser has used before, so HiveMQ doesn't
+  /// count a new session for every reload, new tab or new day.
   ///
-  /// A reload or hot restart reuses it, so HiveMQ doesn't count a new
-  /// session each time. Every tab and device gets its own ID, so any number
-  /// can be open at once. "Duplicate tab" copies sessionStorage, so a tab asks
-  /// the others (BroadcastChannel) whether its ID is taken and picks a new one
-  /// if so.
+  /// - localStorage keeps the list of IDs this browser has ever used.
+  /// - sessionStorage remembers which one this tab uses (kept on reload).
+  /// - Two open tabs must never share an ID (the broker would kick them off
+  ///   in turn), so a tab asks the others over BroadcastChannel which IDs are
+  ///   in use and takes the first free one, or makes a new one.
+  ///
+  /// Result: sessions grow with the most tabs ever open at once per browser,
+  /// not with page loads.
   Future<String> _tabClientId() async {
-    const key = 'florasense.mqttClientId';
-    final storage = web.window.sessionStorage;
+    const tabKey = 'florasense.mqttClientId';
+    const poolKey = 'florasense.mqttClientIds';
+    final local = web.window.localStorage;
+    final session = web.window.sessionStorage;
     final channel = web.BroadcastChannel('florasense-client-ids');
     _idChannel = channel;
 
-    var id = storage.getItem(key);
-    if (id != null) {
-      var taken = false;
-      final askedId = id;
-      channel.onmessage = ((web.MessageEvent e) {
-        if (e.data.dartify() == 'taken:$askedId') taken = true;
-      }).toJS;
-      channel.postMessage('ask:$askedId'.toJS);
+    final pool = (local.getItem(poolKey) ?? '')
+        .split(',')
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final previous = session.getItem(tabKey);
+    final candidates = [
+      if (previous != null) previous,
+      ...pool.where((e) => e != previous),
+    ];
+
+    final taken = <String>{};
+    channel.onmessage = ((web.MessageEvent e) {
+      final d = e.data.dartify();
+      if (d is String && d.startsWith('taken:')) taken.add(d.substring(6));
+    }).toJS;
+    if (candidates.isNotEmpty) {
+      channel.postMessage('ask:${candidates.join(',')}'.toJS);
       await Future<void>.delayed(const Duration(milliseconds: 300));
-      if (taken) id = null;
     }
 
-    final rnd = Random();
-    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    final myId =
-        id ??
-        'flora-web-${List.generate(10, (_) => chars[rnd.nextInt(chars.length)]).join()}';
-    storage.setItem(key, myId);
+    String newId() {
+      final rnd = Random();
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      return 'flora-web-${List.generate(10, (_) => chars[rnd.nextInt(chars.length)]).join()}';
+    }
 
-    // answer other tabs asking about our ID
+    final myId = candidates.firstWhere(
+      (c) => !taken.contains(c),
+      orElse: newId,
+    );
+    if (!pool.contains(myId)) {
+      pool.add(myId);
+      local.setItem(poolKey, pool.join(','));
+    }
+    session.setItem(tabKey, myId);
+
+    // tell other tabs this ID is in use
     channel.onmessage = ((web.MessageEvent e) {
-      if (e.data.dartify() == 'ask:$myId') {
+      final d = e.data.dartify();
+      if (d is String &&
+          d.startsWith('ask:') &&
+          d.substring(4).split(',').contains(myId)) {
         channel.postMessage('taken:$myId'.toJS);
       }
     }).toJS;

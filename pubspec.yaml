@@ -19,7 +19,6 @@ dependencies:
   flutter_riverpod: ^3.5.0
   mqtt_client: ^10.14.0
   shared_preferences: ^2.3.0
-  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:
