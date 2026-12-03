@@ -39,7 +39,12 @@ class FadeSlideIn extends StatelessWidget {
 
 /// A dot that pulses, for "live" indicators.
 class PulseDot extends StatefulWidget {
-  const PulseDot({super.key, required this.color, this.size = 10, this.active = true});
+  const PulseDot({
+    super.key,
+    required this.color,
+    this.size = 10,
+    this.active = true,
+  });
 
   final Color color;
   final double size;
@@ -49,7 +54,8 @@ class PulseDot extends StatefulWidget {
   State<PulseDot> createState() => _PulseDotState();
 }
 
-class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin {
+class _PulseDotState extends State<PulseDot>
+    with SingleTickerProviderStateMixin {
   late final _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
@@ -96,7 +102,10 @@ class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin
             Container(
               width: s,
               height: s,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: widget.color,
+              ),
             ),
           ],
         ),

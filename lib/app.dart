@@ -25,7 +25,9 @@ class FloraSenseApp extends ConsumerWidget {
       builder: (context, child) => L10n(
         strings: S(settings.arabic),
         child: Directionality(
-          textDirection: settings.arabic ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: settings.arabic
+              ? TextDirection.rtl
+              : TextDirection.ltr,
           child: child ?? const SizedBox.shrink(),
         ),
       ),

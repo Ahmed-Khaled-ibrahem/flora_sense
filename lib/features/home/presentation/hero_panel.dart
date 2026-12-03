@@ -26,11 +26,14 @@ class HeroPanel extends ConsumerWidget {
     final dash = ref.watch(unitsProvider);
     final now = ref.watch(clockProvider);
     final units = dash.units.values;
-    final online =
-        units.where((u) => u.isAlive(now, MqttConfig.staleAfter)).length;
+    final online = units
+        .where((u) => u.isAlive(now, MqttConfig.staleAfter))
+        .length;
     final lowTanks = units.where((u) => u.tankIsLow).length;
 
-    final align = compact ? CrossAxisAlignment.center : CrossAxisAlignment.start;
+    final align = compact
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start;
     final textAlign = compact ? TextAlign.center : TextAlign.start;
 
     return Padding(
@@ -228,9 +231,7 @@ class _GradientTitleState extends State<_GradientTitle>
           return LinearGradient(
             colors: [p.leaf, p.mint, p.water, p.leaf],
             stops: const [0, 0.35, 0.65, 1],
-          ).createShader(
-            Rect.fromLTWH(-shift, 0, rect.width * 2, rect.height),
-          );
+          ).createShader(Rect.fromLTWH(-shift, 0, rect.width * 2, rect.height));
         },
         child: child,
       ),

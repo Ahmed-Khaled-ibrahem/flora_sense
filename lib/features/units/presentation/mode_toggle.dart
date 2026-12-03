@@ -185,7 +185,9 @@ class _ModeToggleState extends State<ModeToggle>
                                           0,
                                           -3 *
                                               math
-                                                  .sin(_loop.value * 4 * math.pi)
+                                                  .sin(
+                                                    _loop.value * 4 * math.pi,
+                                                  )
                                                   .abs(),
                                         ),
                                         child: Icon(
@@ -233,9 +235,11 @@ class _StripesPainter extends CustomPainter {
       ..color = Colors.white.withValues(alpha: 0.14)
       ..strokeWidth = 9;
     final shift = t * gap * 2;
-    for (double x = -size.height - gap * 2;
-        x < size.width + gap;
-        x += gap * 2) {
+    for (
+      double x = -size.height - gap * 2;
+      x < size.width + gap;
+      x += gap * 2
+    ) {
       canvas.drawLine(
         Offset(x + shift, size.height),
         Offset(x + shift + size.height, 0),

@@ -127,7 +127,8 @@ class _TankPainter extends CustomPainter {
     Path wave(double shift, double a) {
       final path = Path()..moveTo(r.left, r.bottom);
       for (double x = r.left; x <= r.right; x += 4) {
-        final y = surface + math.sin((x / r.width) * 2 * math.pi + phase + shift) * a;
+        final y =
+            surface + math.sin((x / r.width) * 2 * math.pi + phase + shift) * a;
         path.lineTo(x, y);
       }
       path
@@ -136,7 +137,10 @@ class _TankPainter extends CustomPainter {
       return path;
     }
 
-    canvas.drawPath(wave(math.pi, amp * 0.8), Paint()..color = color.withValues(alpha: 0.35));
+    canvas.drawPath(
+      wave(math.pi, amp * 0.8),
+      Paint()..color = color.withValues(alpha: 0.35),
+    );
     canvas.drawPath(
       wave(0, amp),
       Paint()
@@ -153,7 +157,8 @@ class _TankPainter extends CustomPainter {
       final t = ((phase / (2 * math.pi)) + i / 5) % 1.0;
       final y = r.bottom - t * (r.bottom - surface);
       if (y < surface + 4) continue;
-      final x = r.left + r.width * (0.2 + 0.15 * i) + math.sin(phase * 2 + i) * 3;
+      final x =
+          r.left + r.width * (0.2 + 0.15 * i) + math.sin(phase * 2 + i) * 3;
       canvas.drawCircle(Offset(x, y), 1.6 + (i % 3), bubble);
     }
 

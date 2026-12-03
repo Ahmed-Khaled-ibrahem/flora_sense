@@ -61,10 +61,7 @@ class _LogoPainter extends CustomPainter {
       r * (0.78 + 0.06 * breathe),
       Paint()
         ..shader = RadialGradient(
-          colors: [
-            p.mint.withValues(alpha: 0.45),
-            p.mint.withValues(alpha: 0),
-          ],
+          colors: [p.mint.withValues(alpha: 0.45), p.mint.withValues(alpha: 0)],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
 
@@ -89,7 +86,12 @@ class _LogoPainter extends CustomPainter {
     for (var i = 0; i < 3; i++) {
       final angle = a + i * 2 * math.pi / 3;
       final pos = c + Offset(math.cos(angle), math.sin(angle)) * r * 0.82;
-      _drop(canvas, pos, r * 0.07, i == 0 ? p.water : (i == 1 ? p.mint : p.sun));
+      _drop(
+        canvas,
+        pos,
+        r * 0.07,
+        i == 0 ? p.water : (i == 1 ? p.mint : p.sun),
+      );
     }
 
     // inner disc
@@ -113,7 +115,10 @@ class _LogoPainter extends CustomPainter {
       ..cubicTo(-r * 0.32, -r * 0.12, -r * 0.26, -r * 0.52, 0, -r * 0.62)
       ..cubicTo(r * 0.26, -r * 0.52, r * 0.32, -r * 0.12, 0, 0)
       ..close();
-    canvas.drawPath(leaf, Paint()..color = Colors.white.withValues(alpha: 0.95));
+    canvas.drawPath(
+      leaf,
+      Paint()..color = Colors.white.withValues(alpha: 0.95),
+    );
     canvas.drawLine(
       Offset.zero,
       Offset(0, -r * 0.5),

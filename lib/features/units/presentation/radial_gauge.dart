@@ -29,7 +29,9 @@ class RadialGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = FloraPalette.of(context);
-    final target = value == null ? 0.0 : ((value! - min) / (max - min)).clamp(0.0, 1.0);
+    final target = value == null
+        ? 0.0
+        : ((value! - min) / (max - min)).clamp(0.0, 1.0);
 
     return Column(
       children: [
@@ -69,7 +71,11 @@ class RadialGauge extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            color: p.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );
@@ -114,9 +120,14 @@ class _GaugePainter extends CustomPainter {
 
     // glowing tip
     final angle = _start + _sweep * fraction;
-    final tip = rect.center +
+    final tip =
+        rect.center +
         Offset(math.cos(angle), math.sin(angle)) * (rect.width / 2);
-    canvas.drawCircle(tip, stroke * 0.9, Paint()..color = color.withValues(alpha: 0.25));
+    canvas.drawCircle(
+      tip,
+      stroke * 0.9,
+      Paint()..color = color.withValues(alpha: 0.25),
+    );
     canvas.drawCircle(tip, stroke * 0.42, Paint()..color = Colors.white);
   }
 

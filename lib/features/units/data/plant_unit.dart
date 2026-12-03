@@ -59,9 +59,7 @@ class PlantUnit {
 
   /// Online flag AND a recent message.
   bool isAlive(DateTime now, Duration staleAfter) =>
-      online &&
-      lastSeen != null &&
-      now.difference(lastSeen!) < staleAfter;
+      online && lastSeen != null && now.difference(lastSeen!) < staleAfter;
 
   factory PlantUnit.fromJson(
     String id,

@@ -79,7 +79,11 @@ class _UnitDetailsDialog extends ConsumerWidget {
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final wide = box.maxWidth >= 760;
-                        final left = _Identity(unit: unit, alive: alive, now: now);
+                        final left = _Identity(
+                          unit: unit,
+                          alive: alive,
+                          now: now,
+                        );
                         final right = _Controls(unit: unit, alive: alive);
                         if (wide) {
                           return Row(
@@ -155,7 +159,11 @@ class _Identity extends ConsumerWidget {
         const SizedBox(height: 16),
         Text(
           unit.name,
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: p.text),
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: p.text,
+          ),
         ),
         const SizedBox(height: 4),
         Row(
@@ -171,7 +179,10 @@ class _Identity extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _InfoLine(icon: Icons.schedule_rounded, text: s.lastUpdate(unit.lastSeen, now)),
+        _InfoLine(
+          icon: Icons.schedule_rounded,
+          text: s.lastUpdate(unit.lastSeen, now),
+        ),
         _InfoLine(icon: Icons.memory_rounded, text: unit.mac, ltr: true),
         _InfoLine(
           icon: Icons.wifi_rounded,
@@ -205,8 +216,14 @@ class _Identity extends ConsumerWidget {
         title: Text(s.forget),
         content: Text(s.forgetQuestion),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.remove)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(s.remove),
+          ),
         ],
       ),
     );
@@ -315,52 +332,69 @@ class _Controls extends ConsumerWidget {
         ),
         const SizedBox(height: 22),
         _SectionLabel(s.control),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              children: [
-                SizedBox(
-                  width: 110,
-                  height: 160,
-                  child: WaterTank(level: u.water, alarm: u.tankLow),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  u.tankIsLow ? s.tankLow : s.tank,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: u.tankIsLow ? p.coral : p.muted,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
+        LayoutBuilder(
+          builder: (context, box) {
+            final fan = ActuatorCard(
+              kind: ActuatorKind.fan,
+              on: u.fanOn,
+              enabled: canControl,
+              rule: s.fanRule(u.tempLow, u.tempHigh),
+              onChanged: (v) => controller.setFan(u.id, v),
+            );
+            final pump = ActuatorCard(
+              kind: ActuatorKind.pump,
+              on: u.pumpOn,
+              enabled: canControl,
+              rule: s.pumpRule(u.soilLow, u.soilHigh),
+              onChanged: (v) => controller.setPump(u.id, v),
+            );
+            if (box.maxWidth >= 480) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ActuatorTile(
-                    kind: ActuatorKind.fan,
-                    on: u.fanOn,
-                    enabled: canControl,
-                    rule: s.fanRule(u.tempLow, u.tempHigh),
-                    onChanged: (v) => controller.setFan(u.id, v),
-                  ),
-                  const SizedBox(height: 10),
-                  ActuatorTile(
-                    kind: ActuatorKind.pump,
-                    on: u.pumpOn,
-                    enabled: canControl,
-                    rule: s.pumpRule(u.soilLow, u.soilHigh),
-                    onChanged: (v) => controller.setPump(u.id, v),
-                  ),
-                  const SizedBox(height: 12),
-                  _LedRow(tankLow: u.tankIsLow),
+                  Expanded(child: fan),
+                  const SizedBox(width: 14),
+                  Expanded(child: pump),
                 ],
+              );
+            }
+            return Column(children: [fan, const SizedBox(height: 14), pump]);
+          },
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: p.cardBorder),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 84,
+                height: 116,
+                child: WaterTank(level: u.water, alarm: u.tankLow),
               ),
-            ),
-          ],
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      u.tankIsLow ? s.tankLow : s.tank,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: u.tankIsLow ? p.coral : p.text,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _LedRow(tankLow: u.tankIsLow),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -416,7 +450,11 @@ class _LedRow extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           'LED',
-          style: TextStyle(fontSize: 12, color: p.muted, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontSize: 12,
+            color: p.muted,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(width: 10),
         led(const Color(0xFF22C55E), !tankLow),

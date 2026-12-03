@@ -84,9 +84,14 @@ class _UnitCardState extends ConsumerState<UnitCard> {
                     _Chip(
                       color: u.isAuto ? p.leaf : p.sun,
                       leading: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 6, end: 4),
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 6,
+                          end: 4,
+                        ),
                         child: Icon(
-                          u.isAuto ? Icons.auto_awesome_rounded : Icons.pan_tool_rounded,
+                          u.isAuto
+                              ? Icons.auto_awesome_rounded
+                              : Icons.pan_tool_rounded,
                           size: 14,
                           color: u.isAuto ? p.leaf : p.sun,
                         ),
@@ -110,7 +115,11 @@ class _UnitCardState extends ConsumerState<UnitCard> {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: p.text),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: p.text,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -125,13 +134,17 @@ class _UnitCardState extends ConsumerState<UnitCard> {
                     _Value(
                       icon: Icons.thermostat_rounded,
                       color: p.sun,
-                      value: u.airTemp == null ? '--' : '${u.airTemp!.toStringAsFixed(1)}°',
+                      value: u.airTemp == null
+                          ? '--'
+                          : '${u.airTemp!.toStringAsFixed(1)}°',
                       label: s.airTemp,
                     ),
                     _Value(
                       icon: Icons.cloud_rounded,
                       color: p.water,
-                      value: u.airHumidity == null ? '--' : '${u.airHumidity!.round()}%',
+                      value: u.airHumidity == null
+                          ? '--'
+                          : '${u.airHumidity!.round()}%',
                       label: s.humidity,
                     ),
                     _Value(
@@ -141,7 +154,9 @@ class _UnitCardState extends ConsumerState<UnitCard> {
                       label: s.soil,
                     ),
                     _Value(
-                      icon: u.tankIsLow ? Icons.warning_amber_rounded : Icons.water_rounded,
+                      icon: u.tankIsLow
+                          ? Icons.warning_amber_rounded
+                          : Icons.water_rounded,
                       color: u.tankIsLow ? p.coral : p.water,
                       value: '${u.water}%',
                       label: s.tank,
@@ -187,7 +202,11 @@ class _UnitCardState extends ConsumerState<UnitCard> {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.color, required this.leading, required this.label});
+  const _Chip({
+    required this.color,
+    required this.leading,
+    required this.label,
+  });
 
   final Color color;
   final Widget leading;
@@ -208,7 +227,11 @@ class _Chip extends StatelessWidget {
           leading,
           Text(
             label,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
           ),
         ],
       ),
@@ -241,7 +264,11 @@ class _Value extends StatelessWidget {
             child: Text(
               value,
               textDirection: TextDirection.ltr,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: p.text),
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: p.text,
+              ),
             ),
           ),
           Text(
@@ -291,7 +318,11 @@ class _StateBadge extends StatelessWidget {
             child: Text(
               '$label · ${on ? s.on : s.off}',
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: c,
+              ),
             ),
           ),
         ],
@@ -320,13 +351,22 @@ class EmptyGarden extends StatelessWidget {
           children: [
             const SizedBox(
               height: 150,
-              child: LivePlant(soil: 70, alive: true, pumpOn: false, fanOn: false),
+              child: LivePlant(
+                soil: 70,
+                alive: true,
+                pumpOn: false,
+                fanOn: false,
+              ),
             ),
             const SizedBox(height: 12),
             Text(
               s.emptyTitle,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: p.text),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: p.text,
+              ),
             ),
             const SizedBox(height: 8),
             ConstrainedBox(

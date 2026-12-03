@@ -25,7 +25,8 @@ class _UnitSettingsDialog extends ConsumerStatefulWidget {
   final bool alive;
 
   @override
-  ConsumerState<_UnitSettingsDialog> createState() => _UnitSettingsDialogState();
+  ConsumerState<_UnitSettingsDialog> createState() =>
+      _UnitSettingsDialogState();
 }
 
 class _UnitSettingsDialogState extends ConsumerState<_UnitSettingsDialog> {
@@ -50,7 +51,9 @@ class _UnitSettingsDialogState extends ConsumerState<_UnitSettingsDialog> {
   }
 
   void _save() {
-    final name = _name.text.trim().isEmpty ? widget.unit.name : _name.text.trim();
+    final name = _name.text.trim().isEmpty
+        ? widget.unit.name
+        : _name.text.trim();
     var soilLow = _soil.start.round();
     var soilHigh = _soil.end.round();
     if (soilHigh <= soilLow) soilHigh = (soilLow + 1).clamp(1, 100);
@@ -59,15 +62,17 @@ class _UnitSettingsDialogState extends ConsumerState<_UnitSettingsDialog> {
     var tempHigh = _temp.end;
     if (tempHigh <= tempLow) tempHigh = tempLow + 0.5;
 
-    ref.read(unitsProvider.notifier).saveSettings(
-      widget.unit.id,
-      name: name.length > 40 ? name.substring(0, 40) : name,
-      soilLow: soilLow,
-      soilHigh: soilHigh,
-      tempLow: tempLow,
-      tempHigh: tempHigh,
-      tankLow: _tank.round(),
-    );
+    ref
+        .read(unitsProvider.notifier)
+        .saveSettings(
+          widget.unit.id,
+          name: name.length > 40 ? name.substring(0, 40) : name,
+          soilLow: soilLow,
+          soilHigh: soilHigh,
+          tempLow: tempLow,
+          tempHigh: tempHigh,
+          tankLow: _tank.round(),
+        );
     Navigator.of(context).pop();
   }
 
@@ -111,7 +116,11 @@ class _UnitSettingsDialogState extends ConsumerState<_UnitSettingsDialog> {
                 child: Text(
                   widget.unit.mac,
                   textDirection: TextDirection.ltr,
-                  style: TextStyle(color: p.muted, fontSize: 12, fontFamily: 'monospace'),
+                  style: TextStyle(
+                    color: p.muted,
+                    fontSize: 12,
+                    fontFamily: 'monospace',
+                  ),
                 ),
               ),
               if (!widget.alive) ...[
@@ -125,7 +134,9 @@ class _UnitSettingsDialogState extends ConsumerState<_UnitSettingsDialog> {
                 decoration: InputDecoration(
                   labelText: s.plantName,
                   prefixIcon: const Icon(Icons.local_florist_rounded),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -145,7 +156,10 @@ class _UnitSettingsDialogState extends ConsumerState<_UnitSettingsDialog> {
                 max: 100,
                 divisions: 100,
                 activeColor: p.water,
-                labels: RangeLabels('${_soil.start.round()}%', '${_soil.end.round()}%'),
+                labels: RangeLabels(
+                  '${_soil.start.round()}%',
+                  '${_soil.end.round()}%',
+                ),
                 onChanged: (v) => setState(() => _soil = v),
               ),
               const SizedBox(height: 8),
@@ -194,7 +208,10 @@ class _UnitSettingsDialogState extends ConsumerState<_UnitSettingsDialog> {
                     width: 48,
                     child: Text(
                       '${_tank.round()}%',
-                      style: TextStyle(fontWeight: FontWeight.w700, color: p.text),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: p.text,
+                      ),
                     ),
                   ),
                 ],
@@ -259,7 +276,10 @@ class _SectionTitle extends StatelessWidget {
           if (help != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 26, top: 2),
-              child: Text(help!, style: TextStyle(fontSize: 12, color: p.muted)),
+              child: Text(
+                help!,
+                style: TextStyle(fontSize: 12, color: p.muted),
+              ),
             ),
         ],
       ),
@@ -276,12 +296,19 @@ class _RangeLabels extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = FloraPalette.of(context);
-    final style = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.text);
+    final style = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      color: p.text,
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(26, 8, 8, 0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text(low, style: style), Text(high, style: style)],
+        children: [
+          Text(low, style: style),
+          Text(high, style: style),
+        ],
       ),
     );
   }
@@ -305,7 +332,9 @@ class _Note extends StatelessWidget {
         children: [
           Icon(Icons.cloud_off_rounded, size: 18, color: color),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: TextStyle(color: color, fontSize: 12))),
+          Expanded(
+            child: Text(text, style: TextStyle(color: color, fontSize: 12)),
+          ),
         ],
       ),
     );

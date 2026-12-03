@@ -39,7 +39,12 @@ class HomePage extends StatelessWidget {
                         child: CustomScrollView(
                           slivers: [
                             SliverPadding(
-                              padding: EdgeInsetsDirectional.fromSTEB(8, 28, 28, 28),
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                8,
+                                28,
+                                28,
+                                28,
+                              ),
                               sliver: UnitsSliver(),
                             ),
                           ],
@@ -82,7 +87,10 @@ class UnitsSliver extends ConsumerWidget {
     return SliverLayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.crossAxisExtent;
-        final columns = ((width + _gap) / (_minCardWidth + _gap)).floor().clamp(1, 4);
+        final columns = ((width + _gap) / (_minCardWidth + _gap)).floor().clamp(
+          1,
+          4,
+        );
         final rows = <List<Widget>>[];
         for (var i = 0; i < units.length; i += columns) {
           rows.add([
@@ -120,14 +128,20 @@ class UnitsSliver extends ConsumerWidget {
                         ScaleTransition(scale: a, child: child),
                     child: Container(
                       key: ValueKey(units.length),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: p.leaf.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         '${units.length}',
-                        style: TextStyle(color: p.leaf, fontWeight: FontWeight.w800),
+                        style: TextStyle(
+                          color: p.leaf,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),

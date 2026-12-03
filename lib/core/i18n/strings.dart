@@ -10,10 +10,7 @@ class S {
 
   // hero
   String get appName => 'FloraSense';
-  String get tagline => _t(
-    'Smart care for every plant',
-    'رعاية ذكية لكل نبتة',
-  );
+  String get tagline => _t('Smart care for every plant', 'رعاية ذكية لكل نبتة');
   String get heroBody => _t(
     'Live soil, air and water readings from each ESP32 unit, with automatic '
         'watering and cooling you can take over any time.',
@@ -30,7 +27,8 @@ class S {
   // connection
   String get connected => _t('Live', 'متصل الآن');
   String get connecting => _t('Connecting…', 'جارٍ الاتصال…');
-  String get disconnected => _t('Offline – retrying', 'غير متصل – إعادة المحاولة');
+  String get disconnected =>
+      _t('Offline – retrying', 'غير متصل – إعادة المحاولة');
 
   // empty
   String get emptyTitle => _t('Waiting for plants', 'في انتظار النباتات');
@@ -49,6 +47,12 @@ class S {
   String get tankLow => _t('Refill tank', 'املأ الخزان');
   String get fan => _t('Fan', 'المروحة');
   String get pump => _t('Pump', 'المضخة');
+  String get fanRunning => _t('Blowing cool air', 'تنفث هواءً باردًا');
+  String get pumpRunning =>
+      _t('Pumping water to the plant', 'تضخ الماء إلى النبتة');
+  String get standingBy => _t('Standing by', 'في وضع الاستعداد');
+  String get turnOn => _t('Turn on', 'تشغيل');
+  String get turnOff => _t('Turn off', 'إيقاف');
   String get on => _t('ON', 'يعمل');
   String get off => _t('OFF', 'متوقف');
   String get offline => _t('Offline', 'غير متصل');
@@ -90,7 +94,9 @@ class S {
 
   String updatedAgo(int seconds) {
     if (seconds < 5) return _t('Updated just now', 'تم التحديث الآن');
-    if (seconds < 60) return _t('Updated ${seconds}s ago', 'آخر تحديث منذ $seconds ث');
+    if (seconds < 60) {
+      return _t('Updated ${seconds}s ago', 'آخر تحديث منذ $seconds ث');
+    }
     final m = seconds ~/ 60;
     if (m < 60) return _t('Updated ${m}m ago', 'آخر تحديث منذ $m د');
     final h = m ~/ 60;
@@ -101,10 +107,8 @@ class S {
     'ON ≥ ${high.toStringAsFixed(1)}°  ·  OFF ≤ ${low.toStringAsFixed(1)}°',
     'تعمل ≥ ${high.toStringAsFixed(1)}°  ·  تتوقف ≤ ${low.toStringAsFixed(1)}°',
   );
-  String pumpRule(int low, int high) => _t(
-    'ON ≤ $low%  ·  OFF ≥ $high%',
-    'تعمل ≤ $low%  ·  تتوقف ≥ $high%',
-  );
+  String pumpRule(int low, int high) =>
+      _t('ON ≤ $low%  ·  OFF ≥ $high%', 'تعمل ≤ $low%  ·  تتوقف ≥ $high%');
 
   // settings dialog
   String get plantName => _t('Plant name', 'اسم النبتة');
@@ -118,7 +122,8 @@ class S {
     'Fan starts at the high value and stops at the low value.',
     'تبدأ المروحة عند القيمة العليا وتتوقف عند القيمة الدنيا.',
   );
-  String get tankAlarm => _t('Low tank alarm (red LED)', 'تنبيه انخفاض الخزان (الضوء الأحمر)');
+  String get tankAlarm =>
+      _t('Low tank alarm (red LED)', 'تنبيه انخفاض الخزان (الضوء الأحمر)');
   String get low => _t('Low', 'أدنى');
   String get high => _t('High', 'أعلى');
   String get cancel => _t('Cancel', 'إلغاء');

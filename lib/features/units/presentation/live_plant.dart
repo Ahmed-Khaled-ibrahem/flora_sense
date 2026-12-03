@@ -118,12 +118,15 @@ class _PlantPainter extends CustomPainter {
       Offset(cx, h * 0.55),
       h * 0.46,
       Paint()
-        ..shader = RadialGradient(
-          colors: [
-            _c(p.mint).withValues(alpha: 0.28 * (0.4 + vigor)),
-            _c(p.mint).withValues(alpha: 0),
-          ],
-        ).createShader(Rect.fromCircle(center: Offset(cx, h * 0.55), radius: h * 0.46)),
+        ..shader =
+            RadialGradient(
+              colors: [
+                _c(p.mint).withValues(alpha: 0.28 * (0.4 + vigor)),
+                _c(p.mint).withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(center: Offset(cx, h * 0.55), radius: h * 0.46),
+            ),
     );
 
     // pot geometry
@@ -189,7 +192,12 @@ class _PlantPainter extends CustomPainter {
       ..lineTo(cx + potHalfBottom, potBottom)
       ..quadraticBezierTo(cx, potBottom + 6, cx - potHalfBottom, potBottom)
       ..close();
-    final potRect = Rect.fromLTRB(cx - potHalfTop, potTop, cx + potHalfTop, potBottom);
+    final potRect = Rect.fromLTRB(
+      cx - potHalfTop,
+      potTop,
+      cx + potHalfTop,
+      potBottom,
+    );
     canvas.drawPath(
       pot,
       Paint()
@@ -198,7 +206,9 @@ class _PlantPainter extends CustomPainter {
         ).createShader(potRect),
     );
     // soil (darker when wet)
-    final soilColor = _c(Color.lerp(const Color(0xFFA47551), const Color(0xFF4A2C1A), vigor)!);
+    final soilColor = _c(
+      Color.lerp(const Color(0xFFA47551), const Color(0xFF4A2C1A), vigor)!,
+    );
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(cx, potTop + 2),
@@ -210,7 +220,12 @@ class _PlantPainter extends CustomPainter {
     // rim
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTRB(cx - potHalfTop * 1.08, potTop - 2, cx + potHalfTop * 1.08, potTop + h * 0.06),
+        Rect.fromLTRB(
+          cx - potHalfTop * 1.08,
+          potTop - 2,
+          cx + potHalfTop * 1.08,
+          potTop + h * 0.06,
+        ),
         const Radius.circular(6),
       ),
       Paint()..color = _c(const Color(0xFFCC6A40)),
@@ -234,7 +249,14 @@ class _PlantPainter extends CustomPainter {
     return p0 * (u * u) + p1 * (2 * u * t) + p2 * (t * t);
   }
 
-  void _leaf(Canvas canvas, Offset at, double angle, double len, Color color, int i) {
+  void _leaf(
+    Canvas canvas,
+    Offset at,
+    double angle,
+    double len,
+    Color color,
+    int i,
+  ) {
     canvas.save();
     canvas.translate(at.dx, at.dy);
     canvas.rotate(angle);
@@ -272,7 +294,10 @@ class _PlantPainter extends CustomPainter {
         ..quadraticBezierTo(x + s, y, x, y + s)
         ..quadraticBezierTo(x - s, y, x, y - s * 1.6)
         ..close();
-      canvas.drawPath(path, paint..color = p.water.withValues(alpha: 1 - phase * 0.6));
+      canvas.drawPath(
+        path,
+        paint..color = p.water.withValues(alpha: 1 - phase * 0.6),
+      );
     }
   }
 

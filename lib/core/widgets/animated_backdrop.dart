@@ -51,19 +51,39 @@ class _BlobPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = p.bg);
     final a = t * 2 * math.pi;
     final r = size.shortestSide;
-    _blob(canvas, Offset(size.width * (0.18 + 0.08 * math.sin(a)),
-        size.height * (0.22 + 0.06 * math.cos(a))), r * 0.55, p.blobA);
-    _blob(canvas, Offset(size.width * (0.85 + 0.06 * math.cos(a * 2)),
-        size.height * (0.30 + 0.10 * math.sin(a))), r * 0.5, p.blobB);
-    _blob(canvas, Offset(size.width * (0.55 + 0.10 * math.sin(a + 1)),
-        size.height * (0.92 + 0.05 * math.cos(a * 2))), r * 0.6, p.blobC);
+    _blob(
+      canvas,
+      Offset(
+        size.width * (0.18 + 0.08 * math.sin(a)),
+        size.height * (0.22 + 0.06 * math.cos(a)),
+      ),
+      r * 0.55,
+      p.blobA,
+    );
+    _blob(
+      canvas,
+      Offset(
+        size.width * (0.85 + 0.06 * math.cos(a * 2)),
+        size.height * (0.30 + 0.10 * math.sin(a)),
+      ),
+      r * 0.5,
+      p.blobB,
+    );
+    _blob(
+      canvas,
+      Offset(
+        size.width * (0.55 + 0.10 * math.sin(a + 1)),
+        size.height * (0.92 + 0.05 * math.cos(a * 2)),
+      ),
+      r * 0.6,
+      p.blobC,
+    );
   }
 
   void _blob(Canvas canvas, Offset c, double radius, Color color) {
     final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [color, color.withValues(alpha: 0)],
-      ).createShader(Rect.fromCircle(center: c, radius: radius));
+      ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
+          .createShader(Rect.fromCircle(center: c, radius: radius));
     canvas.drawCircle(c, radius, paint);
   }
 

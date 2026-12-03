@@ -22,8 +22,9 @@ class DashboardState {
   /// Keyed by unit id (MAC without colons), sorted by name when read.
   final Map<String, PlantUnit> units;
 
-  List<PlantUnit> get sortedUnits => units.values.toList()
-    ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  List<PlantUnit> get sortedUnits =>
+      units.values.toList()
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
   DashboardState copyWith({BusStatus? status, Map<String, PlantUnit>? units}) =>
       DashboardState(status: status ?? this.status, units: units ?? this.units);
