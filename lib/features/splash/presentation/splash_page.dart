@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/startup/app_startup.dart';
+import '../../home/presentation/flora_logo.dart';
 
 /// Shown while [appStartupProvider] runs. Navigation away from here is done by
 /// the router's redirect, not by this widget.
@@ -23,7 +24,7 @@ class SplashPage extends ConsumerWidget {
             child: Column(
               mainAxisSize: .min,
               children: [
-                Icon(Icons.eco, size: 72, color: colors.primary),
+                const FloraLogo(size: 120),
                 const SizedBox(height: 16),
                 Text('FloraSense', style: textTheme.headlineMedium),
                 const SizedBox(height: 32),
