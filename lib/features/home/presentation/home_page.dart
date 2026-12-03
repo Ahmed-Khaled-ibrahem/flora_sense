@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/i18n/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/animated_backdrop.dart';
+import '../../../core/widgets/covering_dialogs.dart';
 import '../../../core/widgets/fade_slide_in.dart';
 import '../../units/application/units_controller.dart';
 import '../../units/presentation/unit_card.dart';
@@ -19,53 +20,55 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          const Positioned.fill(child: AnimatedBackdrop()),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                if (box.maxWidth >= wideBreakpoint) {
-                  final heroWidth = (box.maxWidth * 0.36).clamp(380.0, 520.0);
-                  return Row(
-                    children: [
-                      SizedBox(
-                        width: heroWidth,
-                        child: const SingleChildScrollView(
-                          child: HeroPanel(compact: false),
+      body: PauseWhenCovered(
+        child: Stack(
+          children: [
+            const Positioned.fill(child: AnimatedBackdrop()),
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  if (box.maxWidth >= wideBreakpoint) {
+                    final heroWidth = (box.maxWidth * 0.36).clamp(380.0, 520.0);
+                    return Row(
+                      children: [
+                        SizedBox(
+                          width: heroWidth,
+                          child: const SingleChildScrollView(
+                            child: HeroPanel(compact: false),
+                          ),
                         ),
-                      ),
-                      const Expanded(
-                        child: CustomScrollView(
-                          slivers: [
-                            SliverPadding(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                8,
-                                28,
-                                28,
-                                28,
+                        const Expanded(
+                          child: CustomScrollView(
+                            slivers: [
+                              SliverPadding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  8,
+                                  28,
+                                  28,
+                                  28,
+                                ),
+                                sliver: UnitsSliver(),
                               ),
-                              sliver: UnitsSliver(),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                      ],
+                    );
+                  }
+                  return const CustomScrollView(
+                    slivers: [
+                      SliverToBoxAdapter(child: HeroPanel(compact: true)),
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(16, 8, 16, 28),
+                        sliver: UnitsSliver(),
                       ),
                     ],
                   );
-                }
-                return const CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(child: HeroPanel(compact: true)),
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(16, 8, 16, 28),
-                      sliver: UnitsSliver(),
-                    ),
-                  ],
-                );
-              },
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

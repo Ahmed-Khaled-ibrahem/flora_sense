@@ -42,3 +42,4 @@ Code is organised feature-first: `lib/features/<feature>/presentation/` holds pa
 - **Material import:** widgets come from `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
 - **Dart SDK `^3.14`:** the code uses dot-shorthand syntax (`.fromSeed(...)`, `mainAxisSize: .min`). This is intentional, so don't expand it.
 - Riverpod providers are written by hand (no `riverpod_generator`/build_runner).
+- **Animation performance (web):** wrap every looping animation in a `RepaintBoundary` so it doesn't repaint its parent each frame. Avoid `MaskFilter.blur` in painters that redraw every frame; use `paintGlow`/`paintSoftShadow` (`units/presentation/machines/machine_motion.dart`) instead. Open full-screen dialogs through `CoveringDialogs.track` so the home page pauses its animations underneath (`PauseWhenCovered`). Watch `clockProvider` only in the smallest widget that shows time, or through `.select`.

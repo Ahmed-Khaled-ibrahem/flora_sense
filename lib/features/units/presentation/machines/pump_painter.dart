@@ -78,15 +78,14 @@ class PumpPainter extends CustomPainter {
 
   void _basePlate(Canvas canvas, double w, double top, double R) {
     final plate = Rect.fromLTRB(w * 0.08, top, w * 0.95, top + R * 0.24);
-    canvas.drawOval(
+    paintSoftShadow(
+      canvas,
       Rect.fromCenter(
         center: Offset(plate.center.dx, plate.bottom + 2),
-        width: plate.width * 1.02,
-        height: R * 0.22,
+        width: plate.width * 1.1,
+        height: R * 0.34,
       ),
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.16)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      Colors.black.withValues(alpha: 0.22),
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(plate, const Radius.circular(4)),
@@ -431,13 +430,7 @@ class PumpPainter extends CustomPainter {
       plate.top + plate.height * 0.28,
     );
     if (power > 0.02) {
-      canvas.drawCircle(
-        ledAt,
-        R * 0.14,
-        Paint()
-          ..color = led.withValues(alpha: 0.6 * power)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-      );
+      paintGlow(canvas, ledAt, R * 0.20, led.withValues(alpha: 0.7 * power));
     }
     canvas.drawCircle(
       ledAt,

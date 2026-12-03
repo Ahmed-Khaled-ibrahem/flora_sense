@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:js_interop';
 import 'dart:math';
 
 import 'package:mqtt_client/mqtt_browser_client.dart';
 import 'package:mqtt_client/mqtt_client.dart';
+import 'package:web/web.dart' as web;
 
 import '../../../core/config/mqtt_config.dart';
 import 'plant_bus.dart';
@@ -19,6 +21,9 @@ class _HiveMqPlantBus implements PlantBus {
   StreamSubscription<dynamic>? _updates;
   Timer? _retryTimer;
   bool _disposed = false;
+  Future<String>? _clientId;
+  web.BroadcastChannel? _idChannel;
+  bool _pageHideHooked = false;
 
   @override
   Stream<BusMessage> get messages => _messages.stream;
@@ -35,12 +40,20 @@ class _HiveMqPlantBus implements PlantBus {
     if (_disposed) return;
     _emit(BusStatus.connecting);
 
-    final clientId =
-        'flora-web-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(9999)}';
+    final clientId = await (_clientId ??= _tabClientId());
+    if (_disposed) return;
+    _hookPageHide();
+    // retrying: drop the old client quietly (same ID is reused)
+    final old = _client;
+    if (old != null) {
+      old.onDisconnected = null;
+      old.autoReconnect = false;
+      old.disconnect();
+    }
     final client = MqttBrowserClient(MqttConfig.wsUrl, clientId)
       ..port = MqttConfig.wsPort
       ..websocketProtocols = MqttClientConstants.protocolsSingleDefault
-      ..keepAlivePeriod = 30
+      ..keepAlivePeriod = 20
       ..autoReconnect = true
       ..connectionMessage = MqttConnectMessage()
           .withClientIdentifier(clientId)
@@ -90,6 +103,60 @@ class _HiveMqPlantBus implements PlantBus {
     });
   }
 
+  /// One fixed client ID per browser tab, kept in sessionStorage.
+  ///
+  /// A reload or hot restart reuses it, so HiveMQ doesn't count a new
+  /// session each time. Every tab and device gets its own ID, so any number
+  /// can be open at once. "Duplicate tab" copies sessionStorage, so a tab asks
+  /// the others (BroadcastChannel) whether its ID is taken and picks a new one
+  /// if so.
+  Future<String> _tabClientId() async {
+    const key = 'florasense.mqttClientId';
+    final storage = web.window.sessionStorage;
+    final channel = web.BroadcastChannel('florasense-client-ids');
+    _idChannel = channel;
+
+    var id = storage.getItem(key);
+    if (id != null) {
+      var taken = false;
+      final askedId = id;
+      channel.onmessage = ((web.MessageEvent e) {
+        if (e.data.dartify() == 'taken:$askedId') taken = true;
+      }).toJS;
+      channel.postMessage('ask:$askedId'.toJS);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      if (taken) id = null;
+    }
+
+    final rnd = Random();
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final myId =
+        id ??
+        'flora-web-${List.generate(10, (_) => chars[rnd.nextInt(chars.length)]).join()}';
+    storage.setItem(key, myId);
+
+    // answer other tabs asking about our ID
+    channel.onmessage = ((web.MessageEvent e) {
+      if (e.data.dartify() == 'ask:$myId') {
+        channel.postMessage('taken:$myId'.toJS);
+      }
+    }).toJS;
+    return myId;
+  }
+
+  /// Say goodbye to the broker when the tab closes or reloads, so the
+  /// session ends at once instead of after the keep-alive timeout.
+  void _hookPageHide() {
+    if (_pageHideHooked) return;
+    _pageHideHooked = true;
+    web.window.addEventListener(
+      'pagehide',
+      ((web.Event _) {
+        _client?.disconnect();
+      }).toJS,
+    );
+  }
+
   void _scheduleRetry() {
     if (_disposed) return;
     _retryTimer?.cancel();
@@ -118,6 +185,7 @@ class _HiveMqPlantBus implements PlantBus {
     _retryTimer?.cancel();
     _updates?.cancel();
     _client?.disconnect();
+    _idChannel?.close();
     _messages.close();
     _status.close();
   }

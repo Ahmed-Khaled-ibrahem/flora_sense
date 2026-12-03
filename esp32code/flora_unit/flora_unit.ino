@@ -22,6 +22,7 @@ float tempLow, tempHigh;
 
 // ---------- live readings ----------
 float airTemp = NAN, airHum = NAN;
+int soilRaw = 0, waterRaw = 0;
 int soilPct = 0, waterPct = 0;
 
 unsigned long lastSensor = 0, lastPublish = 0, lastWifiTry = 0, lastMqttTry = 0;
@@ -110,13 +111,36 @@ void readSensors() {
   if (!isnan(t)) airTemp = t;  // keep the last good value if one read fails
   if (!isnan(h)) airHum = h;
 
-  int soilRaw = readAverage(PIN_SOIL);
-  int waterRaw = readAverage(PIN_WATER);
+  soilRaw = readAverage(PIN_SOIL);
+  waterRaw = readAverage(PIN_WATER);
   soilPct = rawToPercent(soilRaw, SOIL_RAW_DRY, SOIL_RAW_WET);
   waterPct = rawToPercent(waterRaw, WATER_RAW_EMPTY, WATER_RAW_FULL);
+}
 
-  Serial.printf("soilRaw=%d (%d%%)  waterRaw=%d (%d%%)  T=%.1f  H=%.0f\n",
-                soilRaw, soilPct, waterRaw, waterPct, airTemp, airHum);
+// =====================================================================
+//  Serial log
+// =====================================================================
+const char* onOff(bool v) { return v ? "ON " : "OFF"; }
+
+// One line every sensor cycle: readings (with raw ADC for calibration) + outputs.
+void logStatus() {
+  Serial.printf("[STATE] mode=%-6s fan=%s pump=%s tank=%s | T=%.1fC H=%.0f%% "
+                "soil=%d%% (raw %d) water=%d%% (raw %d) | wifi=%s mqtt=%s\n",
+                mode.c_str(), onOff(fanOn), onOff(pumpOn),
+                waterPct <= tankLow ? "LOW" : "OK ", airTemp, airHum,
+                soilPct, soilRaw, waterPct, waterRaw,
+                WiFi.status() == WL_CONNECTED ? "ok" : "--",
+                mqtt.connected() ? "ok" : "--");
+}
+
+// Printed whenever the fan or pump actually switches, with the reason.
+void logChanges(bool oldFan, bool oldPump, const char* reason) {
+  if (oldFan != fanOn)
+    Serial.printf("[CHANGE] fan  %s -> %s (%s, temp %.1fC, low %.1f / high %.1f)\n",
+                  onOff(oldFan), onOff(fanOn), reason, airTemp, tempLow, tempHigh);
+  if (oldPump != pumpOn)
+    Serial.printf("[CHANGE] pump %s -> %s (%s, soil %d%%, low %d / high %d)\n",
+                  onOff(oldPump), onOff(pumpOn), reason, soilPct, soilLow, soilHigh);
 }
 
 // Two thresholds per output (hysteresis) so relays don't flicker around one value.
@@ -199,8 +223,14 @@ bool has(JsonDocument& doc, const char* key) {
 }
 
 void onMqttMessage(char* topic, byte* payload, unsigned int length) {
+  Serial.printf("[CMD] received: %.*s\n", (int)length, (const char*)payload);
   JsonDocument doc;
-  if (deserializeJson(doc, payload, length)) return;  // ignore bad JSON
+  if (deserializeJson(doc, payload, length)) {
+    Serial.println("[CMD] ignored: not valid JSON");
+    return;
+  }
+  bool oldFan = fanOn, oldPump = pumpOn;
+  String oldMode = mode;
 
   if (has(doc, "mode")) {
     String m = doc["mode"].as<String>();
@@ -215,6 +245,8 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
   if (mode == "manual") {
     if (has(doc, "fan")) fanOn = doc["fan"].as<bool>();
     if (has(doc, "pump")) pumpOn = doc["pump"].as<bool>();
+  } else if (has(doc, "fan") || has(doc, "pump")) {
+    Serial.println("[CMD] fan/pump ignored: unit is in AUTO mode");
   }
   // thresholds: only accepted if low < high
   int sL = has(doc, "soilLow") ? doc["soilLow"].as<int>() : soilLow;
@@ -224,10 +256,14 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
   if (sL < sH) {
     soilLow = sL;
     soilHigh = sH;
+  } else {
+    Serial.println("[CMD] soil thresholds rejected: low must be < high");
   }
   if (tL < tH) {
     tempLow = tL;
     tempHigh = tH;
+  } else {
+    Serial.println("[CMD] temp thresholds rejected: low must be < high");
   }
   if (has(doc, "tankLow")) tankLow = constrain(doc["tankLow"].as<int>(), 0, 100);
 
@@ -235,6 +271,13 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
   applyOutputs();
   saveSettings();
   publishNow = true;
+
+  if (oldMode != mode) Serial.printf("[CMD] mode %s -> %s\n", oldMode.c_str(), mode.c_str());
+  logChanges(oldFan, oldPump, "command");
+  Serial.printf("[CMD] applied: name=\"%s\" mode=%s fan=%s pump=%s | soil %d-%d%% "
+                "temp %.1f-%.1fC tankAlarm %d%%\n",
+                plantName.c_str(), mode.c_str(), onOff(fanOn), onOff(pumpOn),
+                soilLow, soilHigh, tempLow, tempHigh, tankLow);
 }
 
 // =====================================================================
@@ -263,6 +306,9 @@ void setup() {
   topicOnline = String(TOPIC_ROOT) + unitId + "/online";
   topicCmd = String(TOPIC_ROOT) + unitId + "/cmd";
   Serial.println("Unit id: " + unitId);
+  Serial.printf("[BOOT] name=\"%s\" mode=%s fan=%s pump=%s | soil %d-%d%% temp %.1f-%.1fC tankAlarm %d%%\n",
+                plantName.c_str(), mode.c_str(), onOff(fanOn), onOff(pumpOn),
+                soilLow, soilHigh, tempLow, tempHigh, tankLow);
 
   net.setInsecure();  // TLS without certificate check (see report)
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
@@ -287,6 +333,12 @@ void loop() {
     readSensors();
     runAuto();
     applyOutputs();
+    logChanges(oldFan, oldPump, "auto");
+    if (oldTankLow != (waterPct <= tankLow))
+      Serial.printf("[CHANGE] tank %s (water %d%%, alarm %d%%) -> %s LED\n",
+                    waterPct <= tankLow ? "LOW" : "OK", waterPct, tankLow,
+                    waterPct <= tankLow ? "red" : "green");
+    logStatus();
     if (oldFan != fanOn || oldPump != pumpOn || oldTankLow != (waterPct <= tankLow)) publishNow = true;
   }
 

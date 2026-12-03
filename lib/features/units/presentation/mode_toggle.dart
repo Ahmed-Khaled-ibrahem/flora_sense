@@ -92,10 +92,14 @@ class _ModeToggleState extends State<ModeToggle>
                       children: [
                         // stripes move while the plant runs itself
                         Positioned.fill(
-                          child: AnimatedBuilder(
-                            animation: _loop,
-                            builder: (context, _) => CustomPaint(
-                              painter: _StripesPainter(auto ? _loop.value : 0),
+                          child: RepaintBoundary(
+                            child: AnimatedBuilder(
+                              animation: _loop,
+                              builder: (context, _) => CustomPaint(
+                                painter: _StripesPainter(
+                                  auto ? _loop.value : 0,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -169,33 +173,35 @@ class _ModeToggleState extends State<ModeToggle>
                                   ),
                                 ],
                               ),
-                              child: AnimatedBuilder(
-                                animation: _loop,
-                                builder: (context, _) => auto
-                                    ? Transform.rotate(
-                                        angle: _loop.value * 2 * math.pi,
-                                        child: Icon(
-                                          Icons.settings_rounded,
-                                          color: colors.first,
-                                          size: 28,
+                              child: RepaintBoundary(
+                                child: AnimatedBuilder(
+                                  animation: _loop,
+                                  builder: (context, _) => auto
+                                      ? Transform.rotate(
+                                          angle: _loop.value * 2 * math.pi,
+                                          child: Icon(
+                                            Icons.settings_rounded,
+                                            color: colors.first,
+                                            size: 28,
+                                          ),
+                                        )
+                                      : Transform.translate(
+                                          offset: Offset(
+                                            0,
+                                            -3 *
+                                                math
+                                                    .sin(
+                                                      _loop.value * 4 * math.pi,
+                                                    )
+                                                    .abs(),
+                                          ),
+                                          child: Icon(
+                                            Icons.touch_app_rounded,
+                                            color: colors.last,
+                                            size: 28,
+                                          ),
                                         ),
-                                      )
-                                    : Transform.translate(
-                                        offset: Offset(
-                                          0,
-                                          -3 *
-                                              math
-                                                  .sin(
-                                                    _loop.value * 4 * math.pi,
-                                                  )
-                                                  .abs(),
-                                        ),
-                                        child: Icon(
-                                          Icons.touch_app_rounded,
-                                          color: colors.last,
-                                          size: 28,
-                                        ),
-                                      ),
+                                ),
                               ),
                             ),
                           ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/config/mqtt_config.dart';
 import '../../../core/i18n/strings.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/covering_dialogs.dart';
 import '../../../core/widgets/fade_slide_in.dart';
 import '../application/units_controller.dart';
 import '../data/plant_unit.dart';
@@ -16,6 +17,13 @@ import 'water_tank.dart';
 
 /// Full data and full control for one unit. Stays live while open.
 Future<void> showUnitDetails(BuildContext context, String unitId) {
+  return CoveringDialogs.track(
+    context,
+    () => _showUnitDetails(context, unitId),
+  );
+}
+
+Future<void> _showUnitDetails(BuildContext context, String unitId) {
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -44,7 +52,12 @@ class _UnitDetailsDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unit = ref.watch(unitsProvider.select((d) => d.units[unitId]));
-    final now = ref.watch(clockProvider);
+    // Rebuild only when online/offline flips, not on every clock tick.
+    final alive = ref.watch(
+      clockProvider.select(
+        (now) => unit?.isAlive(now, MqttConfig.staleAfter) ?? false,
+      ),
+    );
     final p = FloraPalette.of(context);
     final size = MediaQuery.sizeOf(context);
 
@@ -55,8 +68,6 @@ class _UnitDetailsDialog extends ConsumerWidget {
       });
       return const SizedBox.shrink();
     }
-    final alive = unit.isAlive(now, MqttConfig.staleAfter);
-
     return SafeArea(
       child: Center(
         child: Padding(
@@ -79,11 +90,7 @@ class _UnitDetailsDialog extends ConsumerWidget {
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final wide = box.maxWidth >= 760;
-                        final left = _Identity(
-                          unit: unit,
-                          alive: alive,
-                          now: now,
-                        );
+                        final left = _Identity(unit: unit, alive: alive);
                         final right = _Controls(unit: unit, alive: alive);
                         if (wide) {
                           return Row(
@@ -123,11 +130,10 @@ class _UnitDetailsDialog extends ConsumerWidget {
 
 /// Plant picture, name, status, id, last update, settings/remove.
 class _Identity extends ConsumerWidget {
-  const _Identity({required this.unit, required this.alive, required this.now});
+  const _Identity({required this.unit, required this.alive});
 
   final PlantUnit unit;
   final bool alive;
-  final DateTime now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -179,9 +185,12 @@ class _Identity extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _InfoLine(
-          icon: Icons.schedule_rounded,
-          text: s.lastUpdate(unit.lastSeen, now),
+        // Only this line follows the clock, so only it rebuilds every second.
+        Consumer(
+          builder: (context, ref, _) => _InfoLine(
+            icon: Icons.schedule_rounded,
+            text: s.lastUpdate(unit.lastSeen, ref.watch(clockProvider)),
+          ),
         ),
         _InfoLine(icon: Icons.memory_rounded, text: unit.mac, ltr: true),
         _InfoLine(

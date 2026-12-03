@@ -83,31 +83,35 @@ class _PulseDotState extends State<PulseDot>
   @override
   Widget build(BuildContext context) {
     final s = widget.size;
-    return SizedBox.square(
-      dimension: s * 2.4,
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) => Stack(
-          alignment: Alignment.center,
-          children: [
-            if (widget.active)
+    return RepaintBoundary(
+      child: SizedBox.square(
+        dimension: s * 2.4,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => Stack(
+            alignment: Alignment.center,
+            children: [
+              if (widget.active)
+                Container(
+                  width: s * (1 + 1.4 * _c.value),
+                  height: s * (1 + 1.4 * _c.value),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.color.withValues(
+                      alpha: 0.45 * (1 - _c.value),
+                    ),
+                  ),
+                ),
               Container(
-                width: s * (1 + 1.4 * _c.value),
-                height: s * (1 + 1.4 * _c.value),
+                width: s,
+                height: s,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: widget.color.withValues(alpha: 0.45 * (1 - _c.value)),
+                  color: widget.color,
                 ),
               ),
-            Container(
-              width: s,
-              height: s,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: widget.color,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

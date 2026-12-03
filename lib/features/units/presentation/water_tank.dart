@@ -38,37 +38,39 @@ class _WaterTankState extends State<WaterTank>
     final low = widget.level <= widget.alarm;
     final color = low ? p.coral : p.water;
 
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: widget.level / 100),
-      duration: const Duration(milliseconds: 1200),
-      curve: Curves.easeOutCubic,
-      builder: (context, level, _) => AnimatedBuilder(
-        animation: _wave,
-        builder: (context, _) => CustomPaint(
-          painter: _TankPainter(
-            level: level,
-            alarm: widget.alarm / 100,
-            phase: _wave.value * 2 * math.pi,
-            color: color,
-            glass: p.cardBorder,
-            text: p.text,
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${(level * 100).round()}%',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: p.text,
-                    shadows: [Shadow(color: p.bg, blurRadius: 8)],
+    return RepaintBoundary(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: widget.level / 100),
+        duration: const Duration(milliseconds: 1200),
+        curve: Curves.easeOutCubic,
+        builder: (context, level, _) => AnimatedBuilder(
+          animation: _wave,
+          builder: (context, _) => CustomPaint(
+            painter: _TankPainter(
+              level: level,
+              alarm: widget.alarm / 100,
+              phase: _wave.value * 2 * math.pi,
+              color: color,
+              glass: p.cardBorder,
+              text: p.text,
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${(level * 100).round()}%',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: p.text,
+                      shadows: [Shadow(color: p.bg, blurRadius: 8)],
+                    ),
                   ),
-                ),
-                if (low)
-                  Icon(Icons.warning_amber_rounded, color: p.coral, size: 18),
-              ],
+                  if (low)
+                    Icon(Icons.warning_amber_rounded, color: p.coral, size: 18),
+                ],
+              ),
             ),
           ),
         ),

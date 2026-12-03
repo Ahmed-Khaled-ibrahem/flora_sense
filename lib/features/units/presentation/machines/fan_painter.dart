@@ -185,13 +185,7 @@ class FanPainter extends CustomPainter {
     );
     final lit = power > 0.02;
     if (lit) {
-      canvas.drawCircle(
-        c,
-        r * 0.10,
-        Paint()
-          ..color = blade.withValues(alpha: 0.5 * power)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-      );
+      paintGlow(canvas, c, r * 0.16, blade.withValues(alpha: 0.6 * power));
     }
     canvas.drawCircle(
       c,
@@ -203,15 +197,14 @@ class FanPainter extends CustomPainter {
   void _stand(Canvas canvas, Offset c, double r, double baseY) {
     final cx = c.dx;
     // floor shadow
-    canvas.drawOval(
+    paintSoftShadow(
+      canvas,
       Rect.fromCenter(
         center: Offset(cx, baseY),
-        width: r * 1.6,
-        height: r * 0.16,
+        width: r * 1.8,
+        height: r * 0.24,
       ),
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.16)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      Colors.black.withValues(alpha: 0.22),
     );
     // pole
     final pole = Rect.fromLTRB(
@@ -256,13 +249,7 @@ class FanPainter extends CustomPainter {
     // power light on the base
     final ledAt = Offset(cx + r * 0.40, baseY - r * 0.10);
     if (power > 0.02) {
-      canvas.drawCircle(
-        ledAt,
-        r * 0.09,
-        Paint()
-          ..color = led.withValues(alpha: 0.6 * power)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-      );
+      paintGlow(canvas, ledAt, r * 0.13, led.withValues(alpha: 0.7 * power));
     }
     canvas.drawCircle(
       ledAt,

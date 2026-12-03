@@ -138,3 +138,25 @@ class MachineMetal {
 }
 
 double frac(double x) => x - x.floorToDouble();
+
+/// Soft round glow that fades to transparent at [radius]. A radial gradient,
+/// so it costs far less per frame than a blur filter, especially on the web.
+void paintGlow(Canvas canvas, Offset center, double radius, Color color) {
+  canvas.drawCircle(
+    center,
+    radius,
+    Paint()
+      ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
+          .createShader(Rect.fromCircle(center: center, radius: radius)),
+  );
+}
+
+/// Soft elliptical floor shadow filling [oval], also without a blur filter.
+void paintSoftShadow(Canvas canvas, Rect oval, Color color) {
+  canvas
+    ..save()
+    ..translate(oval.center.dx, oval.center.dy)
+    ..scale(1, oval.height / oval.width);
+  paintGlow(canvas, Offset.zero, oval.width / 2, color);
+  canvas.restore();
+}
