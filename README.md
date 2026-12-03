@@ -1,4 +1,6 @@
 # 🌱 FloraSense
+to build
+[//]: # (./scripts/build_web.sh)
 
 **Smart care for every plant.**
 ESP32 plant-care units that water and cool each plant by themselves, plus a live, animated web dashboard (Flutter) that monitors and controls all of them over MQTT (HiveMQ Cloud).
@@ -270,16 +272,22 @@ flutter test
 dart format lib test
 ```
 
-### Build & deploy
+### Build & deploy (Hostinger)
 ```sh
-flutter build web --release      # output: build/web
+./scripts/build_web.sh        # -> build/florasense_web.zip
 ```
-- The app uses clean URLs (no `#`), so the host must **rewrite all paths to `index.html`**.
-- Firebase Hosting example (`firebase.json`):
-  ```json
-  { "hosting": { "public": "build/web", "rewrites": [{ "source": "**", "destination": "/index.html" }] } }
-  ```
-- Works on any static host (Firebase, Netlify, Vercel, GitHub Pages with a 404 → index fallback).
+1. hPanel → **Websites → Manage → File Manager → `public_html`**
+2. Delete the old app files (first deploy: delete Hostinger's `default.php`)
+3. **Upload** `florasense_web.zip` → right-click → **Extract** into `public_html`
+4. Check `.htaccess` is there (File Manager → *Show hidden files*)
+5. If Hostinger **CDN / Cache Manager** is on → **Purge all**
+
+`web/.htaccess` (copied into every build) makes the server:
+- send app code (`html/js/json/wasm`) with **no-store** → every visit loads the newest build
+- make the browser re-check images/fonts on every visit (`no-cache`)
+- force **HTTPS** and send every path to `index.html` (clean URLs)
+
+Updating later = run the script again and repeat steps 2–5. No cache clearing needed for visitors.
 
 ### Using the dashboard
 | Action | How |

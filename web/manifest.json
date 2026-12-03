@@ -1,11 +1,11 @@
 {
-    "name": "flora_sense",
-    "short_name": "flora_sense",
+    "name": "FloraSense",
+    "short_name": "FloraSense",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "floraSense Project",
+    "background_color": "#F2F7EE",
+    "theme_color": "#239A55",
+    "description": "FloraSense - smart plant care dashboard",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

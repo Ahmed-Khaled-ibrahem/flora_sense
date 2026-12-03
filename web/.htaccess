@@ -1,0 +1,46 @@
+# =====================================================================
+#  FloraSense - Flutter web on Hostinger (Apache / LiteSpeed)
+#  Upload this file to public_html together with the build.
+# =====================================================================
+
+# ---------- 1. Never serve old files ----------
+# App code (html/js/json/wasm): never stored by the browser -> every visit
+# downloads the newest build.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm|js|mjs|json|wasm|webmanifest|map|symbols)$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # Images / fonts / other assets: the browser must ask the server every
+  # time; unchanged files answer "304 Not Modified" (fast), changed ones
+  # are downloaded again. So they are never stale either.
+  <FilesMatch "\.(png|jpe?g|gif|svg|ico|webp|ttf|otf|woff2?|frag|bin)$">
+    Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+  </FilesMatch>
+</IfModule>
+
+# Same rules for servers without mod_headers
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 0 seconds"
+</IfModule>
+
+# Correct type for WebAssembly builds
+AddType application/wasm .wasm
+
+# ---------- 2. HTTPS + clean URLs ----------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Always use HTTPS
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Any path that is not a real file/folder -> index.html
+  # (the app uses /path URLs, not /#/path)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>

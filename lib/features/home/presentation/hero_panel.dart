@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/app_version.dart';
 import '../../../core/config/mqtt_config.dart';
 import '../../../core/i18n/strings.dart';
 import '../../../core/settings/settings_controller.dart';
@@ -102,7 +103,48 @@ class HeroPanel extends ConsumerWidget {
               ],
             ),
           ),
+          SizedBox(height: compact ? 16 : 28),
+          const _VersionLabel(),
         ],
+      ),
+    );
+  }
+}
+
+/// "FloraSense v1.0.0 (1)", read from pubspec.yaml. Hidden until loaded, and
+/// stays hidden if the version can't be read.
+class _VersionLabel extends ConsumerWidget {
+  const _VersionLabel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = context.s;
+    final p = FloraPalette.of(context);
+    final version = ref.watch(appVersionProvider).value;
+    return AnimatedOpacity(
+      opacity: version == null ? 0 : 1,
+      duration: const Duration(milliseconds: 400),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: p.cardBorder),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.info_outline_rounded, size: 13, color: p.muted),
+            const SizedBox(width: 6),
+            Text(
+              '${s.appName} ${s.versionLabel(version ?? '')}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: p.muted,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -10,6 +10,7 @@ class S {
 
   // hero
   String get appName => 'FloraSense';
+  String versionLabel(String v) => _t('v$v', 'الإصدار $v');
   String get tagline => _t('Smart care for every plant', 'رعاية ذكية لكل نبتة');
   String get heroBody => _t(
     'Live soil, air and water readings from each ESP32 unit, with automatic '
