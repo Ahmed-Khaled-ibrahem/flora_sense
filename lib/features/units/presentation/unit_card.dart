@@ -8,6 +8,7 @@ import '../../../core/widgets/fade_slide_in.dart';
 import '../application/units_controller.dart';
 import '../data/plant_unit.dart';
 import 'live_plant.dart';
+import 'machines/fan_glyph.dart';
 import 'unit_details_dialog.dart';
 
 /// Read-only summary of one plant. Tap it (or "Details & control") to open
@@ -169,7 +170,7 @@ class _UnitCardState extends ConsumerState<UnitCard> {
                   children: [
                     Expanded(
                       child: _StateBadge(
-                        icon: Icons.toys_rounded,
+                        icon: (c) => FanGlyph(on: u.fanOn, color: c),
                         label: s.fan,
                         on: u.fanOn,
                         color: p.mint,
@@ -178,7 +179,8 @@ class _UnitCardState extends ConsumerState<UnitCard> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _StateBadge(
-                        icon: Icons.water_drop_rounded,
+                        icon: (c) =>
+                            Icon(Icons.water_drop_rounded, size: 16, color: c),
                         label: s.pump,
                         on: u.pumpOn,
                         color: p.water,
@@ -291,7 +293,8 @@ class _StateBadge extends StatelessWidget {
     required this.color,
   });
 
-  final IconData icon;
+  /// Builds the leading icon in the badge's current colour.
+  final Widget Function(Color color) icon;
   final String label;
   final bool on;
   final Color color;
@@ -312,7 +315,7 @@ class _StateBadge extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 16, color: c),
+          icon(c),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
