@@ -49,3 +49,7 @@ app.*.map.json
 
 # temp copies used to build store screenshots
 screens_store/.src/
+
+# Secrets (templates: .env.example, esp32code/flora_unit/secrets.example.h)
+.env
+esp32code/**/secrets.h

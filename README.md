@@ -147,7 +147,8 @@ Location: `esp32code/flora_unit/`
 
 | File | Purpose |
 |---|---|
-| `config.h` | Everything you edit: WiFi, broker, pins, calibration, timing, defaults |
+| `config.h` | Pins, calibration, timing, defaults |
+| `secrets.h` | WiFi + MQTT credentials — **not committed** (copy from `secrets.example.h`) |
 | `flora_unit.ino` | Firmware — plain reusable functions, no classes |
 
 ### Libraries (Arduino Library Manager)
@@ -159,7 +160,7 @@ Board: **ESP32 Dev Module** (ESP32 Arduino core 2.x or 3.x).
 
 ### Setup
 1. Open `flora_unit.ino` in Arduino IDE.
-2. Fill in `config.h`:
+2. Copy `secrets.example.h` → `secrets.h` and fill it in:
    ```cpp
    #define WIFI_SSID  "..."
    #define WIFI_PASS  "..."
@@ -268,14 +269,18 @@ Raw ADC values are printed every 2 s:
 Flutter **web-only** app · `go_router` · `flutter_riverpod` 3 · `mqtt_client` · `shared_preferences`
 
 ### Configure
-Edit `lib/core/config/mqtt_config.dart`, **or** pass values at build time (keeps secrets out of the code):
+Broker settings live in a **`.env`** file at the project root (git-ignored):
 
 ```sh
-flutter run -d chrome \
-  --dart-define=MQTT_HOST=<cluster-id>.s1.eu.hivemq.cloud \
-  --dart-define=MQTT_USER=dashboard \
-  --dart-define=MQTT_PASS=<password>
+cp .env.example .env    # then fill in the values
 ```
+```env
+MQTT_HOST=<cluster-id>.s1.eu.hivemq.cloud
+MQTT_WS_PORT=8884
+MQTT_USER=dashboard
+MQTT_PASS=<password>
+```
+They are passed to the app with `--dart-define-from-file=.env` (Flutter 3.19+).
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -287,7 +292,7 @@ flutter run -d chrome \
 ### Run
 ```sh
 flutter pub get
-flutter run -d chrome
+flutter run -d chrome --dart-define-from-file=.env
 ```
 
 ### Check
@@ -299,7 +304,7 @@ dart format lib test
 
 ### Build & deploy (Hostinger)
 ```sh
-./scripts/build_web.sh        # -> build/florasense_web.zip
+./scripts/build_web.sh        # reads .env -> build/florasense_web.zip
 ```
 1. hPanel → **Websites → Manage → File Manager → `public_html`**
 2. Delete the old app files (first deploy: delete Hostinger's `default.php`)
@@ -338,7 +343,8 @@ Card states:
 flora_sense/
 ├── esp32code/
 │   └── flora_unit/
-│       ├── config.h                 # WiFi, broker, pins, calibration, defaults
+│       ├── config.h                 # pins, calibration, timing, defaults
+│       ├── secrets.example.h        # template -> copy to secrets.h (git-ignored)
 │       └── flora_unit.ino           # firmware
 ├── lib/
 │   ├── main.dart
@@ -359,13 +365,14 @@ flora_sense/
 │           ├── application/         # UnitsController, clock
 │           └── presentation/        # card, details dialog, live plant,
 │                                    # gauges, tank, mode switch, settings
+├── .env.example                     # template -> copy to .env (git-ignored)
 ├── test/
 └── web/
 ```
 
 ## 🔐 Security notes
 
-- `config.h` contains **WiFi and MQTT passwords** — don't commit it to a public repo (add it to `.gitignore` or keep a `config.example.h`).
+- Credentials live only in **`.env`** (dashboard) and **`esp32code/flora_unit/secrets.h`** (ESP32). Both are git-ignored; the repo only holds the `*.example` templates.
 - Anything in a web app can be read by visitors: give the **dashboard** its **own credential** with access only to `florasense/#`, and change it if it leaks.
 - The ESP uses TLS but skips certificate checking (`net.setInsecure()`). For production, load the broker's root CA with `net.setCACert(...)`.
 

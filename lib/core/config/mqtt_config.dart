@@ -1,8 +1,8 @@
+/// Broker settings come from `.env` at build time:
+///   flutter run -d chrome --dart-define-from-file=.env
+/// See `.env.example`. Never hard-code credentials here.
 abstract final class MqttConfig {
-  static const host = String.fromEnvironment(
-    'MQTT_HOST',
-    defaultValue: '377c382160b742fdb1606e23ea7b9400.s1.eu.hivemq.cloud',
-  );
+  static const host = String.fromEnvironment('MQTT_HOST');
 
   /// HiveMQ Cloud WebSocket (TLS) port. Browsers can only use WebSockets.
   static const wsPort = int.fromEnvironment('MQTT_WS_PORT', defaultValue: 8884);
@@ -11,10 +11,7 @@ abstract final class MqttConfig {
     'MQTT_USER',
     defaultValue: 'dashboard',
   );
-  static const password = String.fromEnvironment(
-    'MQTT_PASS',
-    defaultValue: '12345678',
-  );
+  static const password = String.fromEnvironment('MQTT_PASS');
 
   static String get wsUrl => 'wss://$host/mqtt';
 

@@ -5,8 +5,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [ ! -f .env ]; then
+  echo "Missing .env  ->  cp .env.example .env  and fill in the MQTT values" >&2
+  exit 1
+fi
+
 echo "==> Building Flutter web (release)"
-flutter build web --release "$@"
+flutter build web --release --dart-define-from-file=.env "$@"
 
 # Make sure the server rules are in the build (dotfiles can be skipped)
 cp web/.htaccess build/web/.htaccess

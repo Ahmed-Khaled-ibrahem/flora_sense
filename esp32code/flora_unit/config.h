@@ -1,14 +1,11 @@
 #pragma once
 
-// ---------- WiFi ----------
-#define WIFI_SSID "Orange-Fast"
-#define WIFI_PASS "#1288534459&4274321#Aa"
+// ---------- WiFi + HiveMQ credentials ----------
+// WIFI_SSID, WIFI_PASS, MQTT_HOST, MQTT_USER, MQTT_PASS live in secrets.h (not committed).
+#include "secrets.h"
 
-// ---------- HiveMQ Cloud (MQTT over TLS) ----------
-#define MQTT_HOST "377c382160b742fdb1606e23ea7b9400.s1.eu.hivemq.cloud"
+// HiveMQ Cloud (MQTT over TLS)
 #define MQTT_PORT 8883
-#define MQTT_USER "esp_unit"
-#define MQTT_PASS "12345678"
 
 // Topic root. Must match MqttConfig.topicRoot in the Flutter app.
 #define TOPIC_ROOT "florasense/units/"
