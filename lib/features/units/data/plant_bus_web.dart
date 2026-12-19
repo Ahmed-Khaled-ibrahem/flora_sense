@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 
 import 'package:mqtt_client/mqtt_browser_client.dart';
 import 'package:mqtt_client/mqtt_client.dart';
@@ -49,6 +50,12 @@ class _HiveMqPlantBus implements PlantBus {
       old.onDisconnected = null;
       old.autoReconnect = false;
       old.disconnect();
+    }
+    if (MqttConfig.host.isEmpty || MqttConfig.password.isEmpty) {
+      debugPrint(
+        'FloraSense: MQTT_HOST / MQTT_PASS are empty. '
+        'Run with --dart-define-from-file=.env',
+      );
     }
     final client = MqttBrowserClient(MqttConfig.wsUrl, clientId)
       ..port = MqttConfig.wsPort

@@ -302,6 +302,14 @@ flutter test
 dart format lib test
 ```
 
+### Deploy to GitHub Pages
+Every push to `main` builds and publishes the dashboard with GitHub Actions (`.github/workflows/deploy-pages.yml`, created from the GitHub UI):
+**https://ahmed-khaled-ibrahem.github.io/flora_sense/**
+
+One-time setup:
+1. **Settings → Pages → Source:** GitHub Actions
+2. **Settings → Secrets and variables → Actions:** add `MQTT_HOST`, `MQTT_USER`, `MQTT_PASS`
+
 ### Build & deploy (Hostinger)
 ```sh
 ./scripts/build_web.sh        # reads .env -> build/florasense_web.zip
