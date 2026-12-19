@@ -106,8 +106,10 @@ void saveSettings() {
 //  Sensors + auto mode
 // =====================================================================
 void readSensors() {
-  float t = dht.readTemperature();
-  float h = dht.readHumidity();
+  // float t = dht.readTemperature();
+  // float h = dht.readHumidity();
+    float t = 23;
+  float h = 39;
   if (!isnan(t)) airTemp = t;  // keep the last good value if one read fails
   if (!isnan(h)) airHum = h;
 

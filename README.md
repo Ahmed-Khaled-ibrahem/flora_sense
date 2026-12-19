@@ -1,4 +1,6 @@
 # 🌱 FloraSense
+
+<p align="center"><img src="screens_store/00_cover.png" alt="FloraSense — smart care for every plant" width="100%"></p>
 to build
 [//]: # (./scripts/build_web.sh)
 
@@ -9,8 +11,31 @@ ESP32 plant-care units that water and cool each plant by themselves, plus a live
 
 ---
 
+## 📸 Screenshots
+
+### Desktop
+<p align="center">
+  <img src="screens_store/desktop_1.png" alt="Garden overview" width="49%">
+  <img src="screens_store/desktop_2.png" alt="Details and control" width="49%">
+</p>
+<p align="center">
+  <img src="screens_store/desktop_3.png" alt="Light theme" width="49%">
+  <img src="screens_store/desktop_4.png" alt="Auto or manual mode" width="49%">
+</p>
+
+### Mobile
+<p align="center">
+  <img src="screens_store/mobile_1.png" alt="Mobile home" width="24%">
+  <img src="screens_store/mobile_2.png" alt="Mobile details" width="24%">
+  <img src="screens_store/mobile_3.png" alt="Arabic RTL layout" width="24%">
+  <img src="screens_store/mobile_4.png" alt="Auto mode" width="24%">
+</p>
+
+---
+
 ## Contents
 
+- [Screenshots](#-screenshots)
 - [Features](#-features)
 - [How it works](#-how-it-works)
 - [Hardware](#-hardware)
